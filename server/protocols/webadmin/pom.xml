@@ -35,6 +35,7 @@
     <modules>
         <module>webadmin-acme</module>
         <module>webadmin-cassandra</module>
+        <module>webadmin-oauth</module>
         <module>webadmin-cassandra-data</module>
         <module>webadmin-core</module>
         <module>webadmin-data</module>

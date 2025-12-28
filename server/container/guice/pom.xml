@@ -76,6 +76,7 @@
         <module>protocols/webadmin-mailbox</module>
         <module>protocols/webadmin-mailqueue</module>
         <module>protocols/webadmin-mailrepository</module>
+        <module>protocols/webadmin-oauth</module>
         <module>protocols/webadmin-rabbitmq-mailqueue</module>
         <module>queue/activemq</module>
         <module>queue/memory</module>
@@ -261,6 +262,11 @@
             <dependency>
                 <groupId>${james.groupId}</groupId>
                 <artifactId>james-server-guice-webadmin-mailrepository</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>${james.groupId}</groupId>
+                <artifactId>james-server-guice-webadmin-oauth</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

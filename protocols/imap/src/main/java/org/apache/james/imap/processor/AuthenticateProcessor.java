@@ -24,6 +24,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import jakarta.inject.Inject;
@@ -39,6 +40,7 @@ import org.apache.james.imap.main.PathConverter;
 import org.apache.james.imap.message.request.AuthenticateRequest;
 import org.apache.james.imap.message.request.IRAuthenticateRequest;
 import org.apache.james.imap.message.response.AuthenticateResponse;
+import org.apache.james.jwt.OAuthUserProvisioner;
 import org.apache.james.jwt.OidcJwtTokenVerifier;
 import org.apache.james.jwt.OidcSASLConfiguration;
 import org.apache.james.mailbox.MailboxManager;
@@ -66,11 +68,21 @@ public class AuthenticateProcessor extends AbstractAuthProcessor<AuthenticateReq
     private static final String AUTH_TYPE_XOAUTH2 = "XOAUTH2";
     private static final List<Capability> OAUTH_CAPABILITIES = ImmutableList.of(Capability.of("AUTH=" + AUTH_TYPE_OAUTHBEARER), Capability.of("AUTH=" + AUTH_TYPE_XOAUTH2));
     public static final Capability SASL_CAPABILITY = Capability.of("SASL-IR");
+    private static final String PROTOCOL_IMAP = "IMAP";
+
+    private final Optional<OAuthUserProvisioner> userProvisioner;
 
     @Inject
     public AuthenticateProcessor(MailboxManager mailboxManager, StatusResponseFactory factory,
-                                 MetricFactory metricFactory, PathConverter.Factory pathConverterFactory) {
+                                 MetricFactory metricFactory, PathConverter.Factory pathConverterFactory,
+                                 Optional<OAuthUserProvisioner> userProvisioner) {
         super(AuthenticateRequest.class, mailboxManager, factory, metricFactory, pathConverterFactory);
+        this.userProvisioner = userProvisioner;
+    }
+
+    public AuthenticateProcessor(MailboxManager mailboxManager, StatusResponseFactory factory,
+                                 MetricFactory metricFactory, PathConverter.Factory pathConverterFactory) {
+        this(mailboxManager, factory, metricFactory, pathConverterFactory, Optional.empty());
     }
 
     @Override
@@ -212,16 +224,33 @@ public class AuthenticateProcessor extends AbstractAuthProcessor<AuthenticateReq
                          ImapSession session, ImapRequest request, Responder responder) {
         new OidcJwtTokenVerifier(oidcSASLConfiguration).validateToken(oidcInitialResponse.getToken())
             .ifPresentOrElse(authenticatedUser -> {
+                Optional<Username> provisionedUser = provisionUserIfNeeded(authenticatedUser, oidcInitialResponse);
+                if (provisionedUser.isEmpty()) {
+                    LOGGER.warn("OAuth user provisioning rejected for {}", authenticatedUser.asString());
+                    manageFailureCount(session, request, responder);
+                    return;
+                }
+
+                Username finalUser = provisionedUser.get();
                 Username associatedUser = Username.of(oidcInitialResponse.getAssociatedUser());
-                if (!associatedUser.equals(authenticatedUser)) {
+                if (!associatedUser.equals(finalUser)) {
                     doAuthWithDelegation(() -> getMailboxManager()
-                            .authenticate(authenticatedUser)
+                            .authenticate(finalUser)
                             .as(associatedUser),
-                        session, request, responder, authenticatedUser, associatedUser);
+                        session, request, responder, finalUser, associatedUser);
                 } else {
-                    authSuccess(authenticatedUser, session, request, responder);
+                    authSuccess(finalUser, session, request, responder);
                 }
             }, () -> manageFailureCount(session, request, responder));
+    }
+
+    private Optional<Username> provisionUserIfNeeded(Username authenticatedUser, OIDCSASLParser.OIDCInitialResponse oidcInitialResponse) {
+        return userProvisioner
+            .flatMap(provisioner -> provisioner.provisionIfNeeded(
+                authenticatedUser,
+                oidcInitialResponse.getAssociatedUser(),
+                PROTOCOL_IMAP))
+            .or(() -> Optional.of(authenticatedUser));
     }
 
     private static String extractInitialClientResponse(byte[] data) {
