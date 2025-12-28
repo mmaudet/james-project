@@ -35,7 +35,6 @@
     <modules>
         <module>webadmin-acme</module>
         <module>webadmin-cassandra</module>
-        <module>webadmin-oauth</module>
         <module>webadmin-cassandra-data</module>
         <module>webadmin-core</module>
         <module>webadmin-data</module>
@@ -47,9 +46,12 @@
         <module>webadmin-mailbox-deleted-message-vault</module>
         <module>webadmin-mailqueue</module>
         <module>webadmin-mailrepository</module>
+        <module>webadmin-oauth</module>
         <module>webadmin-pop3</module>
         <module>webadmin-protocols</module>
         <module>webadmin-rabbitmq</module>
+        <module>webadmin-ui</module>
+        <module>webadmin-ui-server</module>
     </modules>
 
 </project>

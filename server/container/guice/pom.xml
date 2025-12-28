@@ -78,6 +78,7 @@
         <module>protocols/webadmin-mailrepository</module>
         <module>protocols/webadmin-oauth</module>
         <module>protocols/webadmin-rabbitmq-mailqueue</module>
+        <module>protocols/webadmin-ui</module>
         <module>queue/activemq</module>
         <module>queue/memory</module>
         <module>queue/pulsar</module>
@@ -272,6 +273,11 @@
             <dependency>
                 <groupId>${james.groupId}</groupId>
                 <artifactId>james-server-guice-webadmin-rabbitmq-mailqueue</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>${james.groupId}</groupId>
+                <artifactId>james-server-guice-webadmin-ui</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
