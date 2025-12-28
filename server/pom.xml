@@ -101,6 +101,7 @@
         <module>protocols/jmap-rfc-8621</module>
         <module>protocols/jmap-rfc-8621-integration-tests</module>
         <module>protocols/jwt</module>
+        <module>protocols/protocols-acme</module>
         <module>protocols/protocols-imap4</module>
         <module>protocols/protocols-library</module>
         <module>protocols/protocols-lmtp</module>

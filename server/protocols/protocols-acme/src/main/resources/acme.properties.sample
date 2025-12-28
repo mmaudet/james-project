@@ -1,0 +1,110 @@
+# Licensed to the Apache Software Foundation (ASF) under one
+# or more contributor license agreements.  See the NOTICE file
+# distributed with this work for additional information
+# regarding copyright ownership.  The ASF licenses this file
+# to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance
+# with the License.  You may obtain a copy of the License at
+#
+#   http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing,
+# software distributed under the License is distributed on an
+# "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+# KIND, either express or implied.  See the License for the
+# specific language governing permissions and limitations
+# under the License.
+
+# ============================================================================
+# ACME Certificate Management Configuration
+# ============================================================================
+# This file configures automatic TLS certificate management via ACME protocol.
+# Supports Let's Encrypt, ZeroSSL, Buypass, and other ACME-compatible CAs.
+#
+# Environment variables can override any property using the format:
+# ACME_<PROPERTY_NAME> (uppercase, dots replaced with underscores)
+# Example: ACME_DOMAIN overrides acme.domain
+# ============================================================================
+
+# ----------------------------------------------------------------------------
+# Core Settings (Required when enabled)
+# ----------------------------------------------------------------------------
+
+# Enable/disable ACME certificate management
+# Default: false
+acme.enabled=false
+
+# Primary domain for the certificate (required if enabled)
+# Example: mail.example.com
+acme.domain=
+
+# Contact email for certificate expiration notifications (required if enabled)
+# Example: admin@example.com
+acme.email=
+
+# Terms of Service acceptance (required: must be true if enabled)
+# You must read and accept the TOS of your chosen provider before setting this to true
+# Let's Encrypt TOS: https://letsencrypt.org/documents/LE-SA-v1.3-September-21-2022.pdf
+acme.tos.accepted=false
+
+# ----------------------------------------------------------------------------
+# ACME Provider Settings
+# ----------------------------------------------------------------------------
+
+# ACME provider/CA to use
+# Supported values:
+#   - letsencrypt (default, production Let's Encrypt)
+#   - letsencrypt-staging (Let's Encrypt staging for testing)
+#   - zerossl
+#   - buypass
+#   - buypass-test
+#   - Or any ACME directory URL (https://...)
+# Default: letsencrypt
+acme.provider=letsencrypt
+
+# ----------------------------------------------------------------------------
+# Certificate Storage
+# ----------------------------------------------------------------------------
+
+# Path to PKCS12 keystore for storing the certificate and private key
+# Default: conf/keystore.p12
+acme.keystore.path=conf/keystore.p12
+
+# Keystore password
+# SECURITY: Change this in production and consider using environment variables
+# Default: changeme
+acme.keystore.password=changeme
+
+# Path to store the ACME account key (PEM format)
+# This key identifies your account with the ACME server
+# Default: conf/acme-account.pem
+acme.account.key.path=conf/acme-account.pem
+
+# ----------------------------------------------------------------------------
+# Renewal Settings
+# ----------------------------------------------------------------------------
+
+# Number of days before certificate expiry to trigger renewal
+# Let's Encrypt certificates are valid for 90 days
+# Recommended: 30 (renew when 30 days or less remain)
+# Default: 30
+acme.renewal.days-before-expiry=30
+
+# ----------------------------------------------------------------------------
+# Challenge Settings
+# ----------------------------------------------------------------------------
+
+# HTTP port for the ACME HTTP-01 challenge handler
+# The ACME server will connect to this port to verify domain ownership
+# Must be accessible from the internet on port 80
+# Default: 80
+acme.challenge.http.port=80
+
+# ----------------------------------------------------------------------------
+# Additional Domains (Optional)
+# ----------------------------------------------------------------------------
+
+# Additional domain names (Subject Alternative Names) for the certificate
+# Comma-separated list
+# Example: smtp.example.com,imap.example.com
+acme.domains.additional=
