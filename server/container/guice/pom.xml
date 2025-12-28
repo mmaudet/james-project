@@ -60,6 +60,7 @@
         <module>onami</module>
         <module>opensearch</module>
         <module>postgres-common</module>
+        <module>protocols/acme</module>
         <module>protocols/imap</module>
         <module>protocols/jmap</module>
         <module>protocols/lmtp</module>
@@ -68,6 +69,7 @@
         <module>protocols/pop</module>
         <module>protocols/smtp</module>
         <module>protocols/webadmin</module>
+        <module>protocols/webadmin-acme</module>
         <module>protocols/webadmin-data</module>
         <module>protocols/webadmin-jmap</module>
         <module>protocols/webadmin-mail-over-web</module>
@@ -96,6 +98,11 @@
             <dependency>
                 <groupId>${james.groupId}</groupId>
                 <artifactId>data-cassandra</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>${james.groupId}</groupId>
+                <artifactId>james-server-guice-acme</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
@@ -219,6 +226,11 @@
             <dependency>
                 <groupId>${james.groupId}</groupId>
                 <artifactId>james-server-guice-webadmin</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>${james.groupId}</groupId>
+                <artifactId>james-server-guice-webadmin-acme</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

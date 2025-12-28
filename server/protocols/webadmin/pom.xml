@@ -33,6 +33,7 @@
     <name>Apache James :: Server :: Web Admin</name>
 
     <modules>
+        <module>webadmin-acme</module>
         <module>webadmin-cassandra</module>
         <module>webadmin-cassandra-data</module>
         <module>webadmin-core</module>
