@@ -3,6 +3,10 @@ import { Layout } from '@/components/layout/Layout';
 import { Login } from '@/pages/Login';
 import { Dashboard } from '@/pages/Dashboard';
 import { Domains } from '@/pages/Domains';
+import { Users } from '@/pages/Users';
+import { Queues } from '@/pages/Queues';
+import { Logs } from '@/pages/Logs';
+import { Settings } from '@/pages/Settings';
 import { useAuth } from '@/hooks/useAuth';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -74,6 +78,10 @@ function App() {
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/domains" element={<Domains />} />
+        <Route path="/users" element={<Users />} />
+        <Route path="/queues" element={<Queues />} />
+        <Route path="/logs" element={<Logs />} />
+        <Route path="/settings" element={<Settings />} />
       </Route>
 
       {/* Catch-all redirect */}

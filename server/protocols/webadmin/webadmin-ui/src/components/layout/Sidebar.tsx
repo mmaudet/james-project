@@ -5,6 +5,8 @@ import {
   Users,
   Settings,
   Mail,
+  Inbox,
+  FileText,
   X,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -18,8 +20,10 @@ interface SidebarProps {
 const navigation = [
   { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard, enabled: true },
   { name: 'Domains', href: '/domains', icon: Globe, enabled: true },
-  { name: 'Users', href: '/users', icon: Users, enabled: false },
-  { name: 'Settings', href: '/settings', icon: Settings, enabled: false },
+  { name: 'Users', href: '/users', icon: Users, enabled: true },
+  { name: 'Queues', href: '/queues', icon: Inbox, enabled: true },
+  { name: 'Logs', href: '/logs', icon: FileText, enabled: true },
+  { name: 'Settings', href: '/settings', icon: Settings, enabled: true },
 ];
 
 export function Sidebar({ isOpen, onClose }: SidebarProps) {

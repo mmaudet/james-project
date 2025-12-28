@@ -5,7 +5,10 @@ import type {
   CertificateInfo,
   AcmeStatusResponse,
   MailQueuesResponse,
-  QueueDetailsResponse
+  QueueDetailsResponse,
+  ActivityStats,
+  TopStats,
+  ErrorSummary
 } from '@/types';
 
 export async function fetchDashboardMetrics(): Promise<DashboardMetrics> {
@@ -35,6 +38,28 @@ export async function fetchMailQueues(): Promise<MailQueuesResponse> {
 
 export async function fetchQueueDetails(queueName: string): Promise<QueueDetailsResponse> {
   const response = await api.get<QueueDetailsResponse>(`/mailQueues/${encodeURIComponent(queueName)}`);
+  return response.data;
+}
+
+// Enhanced Dashboard API Functions (Sprint 5)
+
+export async function fetchActivityStats(days: number = 7): Promise<ActivityStats> {
+  const response = await api.get<ActivityStats>(`/admin/api/dashboard/activity?days=${days}`);
+  return response.data;
+}
+
+export async function fetchTopStats(
+  type: 'senders' | 'recipients',
+  limit: number = 10
+): Promise<TopStats> {
+  const response = await api.get<TopStats>(
+    `/admin/api/dashboard/top?type=${type}&limit=${limit}`
+  );
+  return response.data;
+}
+
+export async function fetchErrorSummary(hours: number = 24): Promise<ErrorSummary> {
+  const response = await api.get<ErrorSummary>(`/admin/api/dashboard/errors?hours=${hours}`);
   return response.data;
 }
 
@@ -77,5 +102,31 @@ export function useQueueDetails(queueName: string) {
     queryFn: () => fetchQueueDetails(queueName),
     enabled: !!queueName,
     refetchInterval: 10000,
+  });
+}
+
+// Enhanced Dashboard Hooks (Sprint 5)
+
+export function useActivityStats(days: number = 7) {
+  return useQuery({
+    queryKey: ['activity-stats', days],
+    queryFn: () => fetchActivityStats(days),
+    refetchInterval: 60000, // Refresh every minute
+  });
+}
+
+export function useTopStats(type: 'senders' | 'recipients', limit: number = 10) {
+  return useQuery({
+    queryKey: ['top-stats', type, limit],
+    queryFn: () => fetchTopStats(type, limit),
+    refetchInterval: 60000,
+  });
+}
+
+export function useErrorSummary(hours: number = 24) {
+  return useQuery({
+    queryKey: ['error-summary', hours],
+    queryFn: () => fetchErrorSummary(hours),
+    refetchInterval: 30000,
   });
 }

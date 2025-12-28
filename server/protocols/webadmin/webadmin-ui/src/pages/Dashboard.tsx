@@ -3,6 +3,9 @@ import { StatsCards } from '@/components/dashboard/StatsCards';
 import { QueueWidget } from '@/components/dashboard/QueueWidget';
 import { HealthStatus } from '@/components/dashboard/HealthStatus';
 import { CertWidget } from '@/components/dashboard/CertWidget';
+import { ActivityChart } from '@/components/dashboard/ActivityChart';
+import { TopSenders } from '@/components/dashboard/TopSenders';
+import { ErrorSummary } from '@/components/dashboard/ErrorSummary';
 import { useDashboardMetrics, useCertificateInfo, useAcmeStatus, triggerCertificateRenewal } from '@/api/dashboard';
 import { useHealthCheck } from '@/api/health';
 import { toast } from '@/hooks/useToast';
@@ -51,6 +54,9 @@ export function Dashboard() {
       {/* Stats Cards */}
       <StatsCards data={dashboardData} isLoading={isDashboardLoading} />
 
+      {/* Activity Chart - Full Width */}
+      <ActivityChart />
+
       {/* Widgets Grid */}
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {/* Queue Widget */}
@@ -74,6 +80,12 @@ export function Dashboard() {
           onRenew={() => renewMutation.mutate()}
           isRenewing={renewMutation.isPending}
         />
+
+        {/* Top Senders/Recipients */}
+        <TopSenders />
+
+        {/* Error Summary */}
+        <ErrorSummary />
       </div>
 
       {/* Additional Info */}
