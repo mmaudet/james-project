@@ -9,6 +9,8 @@ services:
     image: apache/james:easy-latest
     container_name: james-easy
     hostname: ${JAMES_HOSTNAME:-mail.example.com}
+    # Run as root to ensure volume permissions work correctly
+    user: root
     environment:
       JAMES_DOMAIN: ${JAMES_DOMAIN:-example.com}
       JAMES_HOSTNAME: ${JAMES_HOSTNAME:-mail.example.com}
@@ -33,7 +35,7 @@ services:
       interval: 30s
       timeout: 10s
       retries: 3
-      start_period: 60s
+      start_period: 120s
     restart: unless-stopped
 
 volumes:
