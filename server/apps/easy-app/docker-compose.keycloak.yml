@@ -1,0 +1,98 @@
+version: '3.8'
+
+# James Easy Deploy - Full Stack with Keycloak OAuth/OIDC
+# Complete setup with PostgreSQL and Keycloak for OAuth authentication.
+
+services:
+  james:
+    image: apache/james:easy-latest
+    container_name: james-easy
+    hostname: ${JAMES_HOSTNAME:-mail.example.com}
+    environment:
+      JAMES_DOMAIN: ${JAMES_DOMAIN:-example.com}
+      JAMES_HOSTNAME: ${JAMES_HOSTNAME:-mail.example.com}
+      ACME_ENABLED: ${ACME_ENABLED:-false}
+      ACME_EMAIL: ${ACME_EMAIL:-}
+      DATABASE_TYPE: postgresql
+      DATABASE_DRIVER: org.postgresql.Driver
+      DATABASE_URL: jdbc:postgresql://db:5432/james
+      DATABASE_HOST: db
+      DATABASE_NAME: james
+      DATABASE_USER: james
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD:-james}
+      OAUTH_ENABLED: "true"
+      OAUTH_ISSUER: http://keycloak:8080/realms/james
+      OAUTH_CLIENT_ID: james
+      OAUTH_CLIENT_SECRET: ${OAUTH_CLIENT_SECRET:-james-secret}
+      WEBADMIN_ADMIN_PASSWORD: ${WEBADMIN_ADMIN_PASSWORD:-admin}
+    ports:
+      - "25:25"      # SMTP
+      - "110:110"    # POP3
+      - "143:143"    # IMAP
+      - "465:465"    # SMTPS
+      - "587:587"    # Submission
+      - "993:993"    # IMAPS
+      - "995:995"    # POP3S
+      - "80:80"      # HTTP (ACME challenges)
+      - "8000:8000"  # WebAdmin
+    volumes:
+      - james-data:/var/james
+      - james-logs:/logs
+    depends_on:
+      db:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/healthcheck"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    restart: unless-stopped
+
+  db:
+    image: postgres:16-alpine
+    container_name: james-db
+    environment:
+      POSTGRES_DB: james
+      POSTGRES_USER: james
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:-james}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./init-db.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U james -d james"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:23.0
+    container_name: james-keycloak
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin}
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://db:5432/keycloak
+      KC_DB_USERNAME: james
+      KC_DB_PASSWORD: ${DATABASE_PASSWORD:-james}
+    command: start-dev
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health/ready"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    restart: unless-stopped
+
+volumes:
+  james-data:
+  james-logs:
+  db-data:

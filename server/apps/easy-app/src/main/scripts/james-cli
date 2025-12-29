@@ -1,0 +1,5 @@
+#!/bin/bash
+# James CLI wrapper script for Easy Deploy
+# Usage: james-cli <command> [options]
+
+java -cp "/opt/james/libs/*" org.apache.james.cli.ServerCmd "$@"

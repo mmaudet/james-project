@@ -1,0 +1,5 @@
+# Adding Jars to JAMES Easy Deploy
+
+The jar in this folder will be added to JAMES classpath when mounted under /opt/james/extensions-jars inside the running container.
+
+You can use it to add your custom Mailets/Matchers.

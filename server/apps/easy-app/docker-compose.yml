@@ -1,0 +1,41 @@
+version: '3.8'
+
+# James Easy Deploy - Basic Setup with H2 Embedded Database
+# This is the simplest configuration for getting started.
+# For production, consider using docker-compose.postgres.yml instead.
+
+services:
+  james:
+    image: apache/james:easy-latest
+    container_name: james-easy
+    hostname: ${JAMES_HOSTNAME:-mail.example.com}
+    environment:
+      JAMES_DOMAIN: ${JAMES_DOMAIN:-example.com}
+      JAMES_HOSTNAME: ${JAMES_HOSTNAME:-mail.example.com}
+      ACME_ENABLED: ${ACME_ENABLED:-false}
+      ACME_EMAIL: ${ACME_EMAIL:-}
+      WEBADMIN_ADMIN_PASSWORD: ${WEBADMIN_ADMIN_PASSWORD:-admin}
+    ports:
+      - "25:25"      # SMTP
+      - "110:110"    # POP3
+      - "143:143"    # IMAP
+      - "465:465"    # SMTPS
+      - "587:587"    # Submission
+      - "993:993"    # IMAPS
+      - "995:995"    # POP3S
+      - "80:80"      # HTTP (ACME challenges)
+      - "8000:8000"  # WebAdmin
+    volumes:
+      - james-data:/var/james
+      - james-logs:/logs
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/healthcheck"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    restart: unless-stopped
+
+volumes:
+  james-data:
+  james-logs:
