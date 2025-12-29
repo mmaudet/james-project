@@ -1,4 +1,3 @@
-import { ChevronDown, ChevronRight } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
@@ -7,6 +6,7 @@ import type { LogEntry as LogEntryType } from '@/types';
 interface LogEntryProps {
   log: LogEntryType;
   isExpanded: boolean;
+  isSelected?: boolean;
   onToggleExpand: () => void;
   searchQuery?: string;
 }
@@ -61,31 +61,20 @@ function highlightText(text: string, query: string): React.ReactNode {
   );
 }
 
-export function LogEntry({ log, isExpanded, onToggleExpand, searchQuery = '' }: LogEntryProps) {
+export function LogEntry({ log, isSelected = false, onToggleExpand, searchQuery = '' }: LogEntryProps) {
   const styles = getLevelStyles(log.level);
   const hasException = !!log.exception;
 
   return (
     <div
       className={cn(
-        'border-b cursor-pointer transition-colors',
+        'border-b cursor-pointer transition-colors h-full',
         styles.row,
-        isExpanded && 'bg-muted/30'
+        isSelected && 'bg-primary/10 border-l-2 border-l-primary'
       )}
       onClick={onToggleExpand}
     >
-      <div className="flex items-center gap-2 px-3 py-2 min-h-[48px]">
-        {/* Expand Icon */}
-        <div className="flex-shrink-0 w-4">
-          {(hasException || log.message.length > 100) && (
-            isExpanded ? (
-              <ChevronDown className="h-4 w-4 text-muted-foreground" />
-            ) : (
-              <ChevronRight className="h-4 w-4 text-muted-foreground" />
-            )
-          )}
-        </div>
-
+      <div className="flex items-center gap-2 px-3 py-2 h-full">
         {/* Timestamp */}
         <span className="flex-shrink-0 text-xs text-muted-foreground font-mono w-20 hidden sm:block">
           {format(new Date(log.timestamp), 'HH:mm:ss')}
@@ -105,52 +94,17 @@ export function LogEntry({ log, isExpanded, onToggleExpand, searchQuery = '' }: 
         </span>
 
         {/* Message */}
-        <span className={cn('flex-1 text-sm truncate', isExpanded && 'whitespace-normal')}>
+        <span className="flex-1 text-sm truncate">
           {highlightText(log.message, searchQuery)}
         </span>
 
         {/* Exception Indicator */}
-        {hasException && !isExpanded && (
-          <Badge variant="error" className="flex-shrink-0 text-xs">
+        {hasException && (
+          <Badge variant="destructive" className="flex-shrink-0 text-xs">
             Exception
           </Badge>
         )}
       </div>
-
-      {/* Expanded Content */}
-      {isExpanded && (
-        <div className="px-3 pb-3 space-y-3">
-          {/* Full Timestamp */}
-          <div className="text-xs">
-            <span className="text-muted-foreground">Timestamp: </span>
-            <span className="font-mono">{format(new Date(log.timestamp), 'yyyy-MM-dd HH:mm:ss.SSS')}</span>
-          </div>
-
-          {/* Thread */}
-          <div className="text-xs">
-            <span className="text-muted-foreground">Thread: </span>
-            <span className="font-mono">{log.thread}</span>
-          </div>
-
-          {/* Full Message */}
-          <div className="text-xs">
-            <span className="text-muted-foreground">Message: </span>
-            <pre className="mt-1 p-2 bg-muted rounded text-xs font-mono whitespace-pre-wrap break-all">
-              {highlightText(log.message, searchQuery)}
-            </pre>
-          </div>
-
-          {/* Exception */}
-          {log.exception && (
-            <div className="text-xs">
-              <span className="text-destructive font-medium">Exception: </span>
-              <pre className="mt-1 p-2 bg-red-50 border border-red-100 rounded text-xs font-mono whitespace-pre-wrap break-all text-red-800">
-                {log.exception}
-              </pre>
-            </div>
-          )}
-        </div>
-      )}
     </div>
   );
 }

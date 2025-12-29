@@ -56,12 +56,13 @@
 
     <appender name="ASYNC" class="ch.qos.logback.classic.AsyncAppender">
         <appender-ref ref="CONSOLE" />
-        <appender-ref ref="LOG_FILE" />
-        <appender-ref ref="WEBADMIN" />
     </appender>
 
     <root level="WARN">
         <appender-ref ref="ASYNC" />
+        <appender-ref ref="LOG_FILE" />
+        <!-- WebAdmin appender must be direct (not in ASYNC) to capture logs immediately -->
+        <appender-ref ref="WEBADMIN" />
     </root>
 
     <logger name="org.apache.james" level="INFO" />

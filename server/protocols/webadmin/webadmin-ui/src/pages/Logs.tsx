@@ -6,7 +6,7 @@ export function Logs() {
       <div>
         <h1 className="text-2xl font-bold tracking-tight">Logs</h1>
         <p className="text-muted-foreground">
-          Real-time log streaming and historical log viewer.
+          Server log viewer with automatic refresh.
         </p>
       </div>
 

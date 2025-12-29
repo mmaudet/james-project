@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { Wifi, WifiOff, ArrowDown, Trash2, Pause, Play } from 'lucide-react';
+import { RefreshCw, ArrowDown, Trash2, Pause, Play, X } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -9,35 +9,29 @@ import { LogExport } from './LogExport';
 import { LogSearch } from './LogSearch';
 import { useLogStream } from '@/hooks/useLogStream';
 import { useVirtualList } from '@/hooks/useVirtualList';
-import { useLogs } from '@/api/logs';
-import type { LogFilters as LogFiltersType } from '@/types';
+import { format } from 'date-fns';
+import type { LogFilters as LogFiltersType, LogEntry as LogEntryType } from '@/types';
 
 export function LogViewer() {
   const [filters, setFilters] = useState<LogFiltersType>({});
   const [autoScroll, setAutoScroll] = useState(true);
   const [paused, setPaused] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [expandedLogIndex, setExpandedLogIndex] = useState<number | null>(null);
+  const [selectedLog, setSelectedLog] = useState<LogEntryType | null>(null);
 
-  // Fetch initial logs
-  const { data: initialLogs } = useLogs(filters);
-
-  // WebSocket streaming
-  const { logs: streamedLogs, connected, error, clearLogs, reconnect } = useLogStream(
+  // Polling-based log streaming
+  const { logs, connected, error, clearLogs, reconnect } = useLogStream(
     filters,
-    { enabled: !paused, maxLogs: 1000 }
+    { enabled: !paused, maxLogs: 1000, pollingInterval: 3000 }
   );
-
-  // Combine initial and streamed logs
-  const allLogs = [...(initialLogs ?? []), ...streamedLogs];
 
   // Filter logs based on search
   const filteredLogs = searchQuery
-    ? allLogs.filter((log) =>
+    ? logs.filter((log) =>
         log.message.toLowerCase().includes(searchQuery.toLowerCase()) ||
         log.component.toLowerCase().includes(searchQuery.toLowerCase())
       )
-    : allLogs;
+    : logs;
 
   // Virtual list for performance
   const {
@@ -73,8 +67,8 @@ export function LogViewer() {
     }
   }, [containerRef]);
 
-  const toggleExpanded = (index: number) => {
-    setExpandedLogIndex(expandedLogIndex === index ? null : index);
+  const handleLogClick = (log: LogEntryType) => {
+    setSelectedLog(selectedLog?.timestamp === log.timestamp ? null : log);
   };
 
   return (
@@ -83,18 +77,23 @@ export function LogViewer() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <Badge
-            variant={connected ? 'success' : 'error'}
+            variant={paused ? 'secondary' : (connected ? 'success' : 'error')}
             className="flex items-center gap-1"
           >
-            {connected ? (
+            {paused ? (
               <>
-                <Wifi className="h-3 w-3" />
-                Connected
+                <Pause className="h-3 w-3" />
+                Paused
+              </>
+            ) : connected ? (
+              <>
+                <RefreshCw className="h-3 w-3 animate-spin" style={{ animationDuration: '3s' }} />
+                Live
               </>
             ) : (
               <>
-                <WifiOff className="h-3 w-3" />
-                Disconnected
+                <RefreshCw className="h-3 w-3" />
+                Reconnecting...
               </>
             )}
           </Badge>
@@ -128,7 +127,7 @@ export function LogViewer() {
             <Trash2 className="h-4 w-4 mr-1" />
             Clear
           </Button>
-          {!connected && (
+          {!connected && !paused && (
             <Button variant="outline" size="sm" onClick={reconnect}>
               Reconnect
             </Button>
@@ -137,11 +136,11 @@ export function LogViewer() {
       </div>
 
       {/* Filters and Search */}
-      <div className="flex flex-col lg:flex-row gap-4">
+      <div className="flex flex-col lg:flex-row lg:items-center gap-4">
         <div className="flex-1">
           <LogFilters filters={filters} onFiltersChange={setFilters} />
         </div>
-        <div className="flex gap-2">
+        <div className="flex items-center gap-2">
           <LogSearch value={searchQuery} onChange={setSearchQuery} />
           <LogExport filters={filters} />
         </div>
@@ -155,7 +154,7 @@ export function LogViewer() {
         <CardContent className="p-0">
           <div
             ref={containerRef}
-            className="h-[500px] overflow-y-auto relative"
+            className="h-[400px] overflow-y-auto relative"
             onScroll={handleScroll}
           >
             <div style={{ height: totalHeight, position: 'relative' }}>
@@ -163,8 +162,9 @@ export function LogViewer() {
                 <div key={index} style={style}>
                   <LogEntry
                     log={item}
-                    isExpanded={expandedLogIndex === index}
-                    onToggleExpand={() => toggleExpanded(index)}
+                    isExpanded={false}
+                    isSelected={selectedLog?.timestamp === item.timestamp}
+                    onToggleExpand={() => handleLogClick(item)}
                     searchQuery={searchQuery}
                   />
                 </div>
@@ -176,7 +176,7 @@ export function LogViewer() {
                 <div className="text-center text-muted-foreground">
                   <p>No log entries to display</p>
                   <p className="text-sm">
-                    {paused ? 'Streaming is paused' : 'Waiting for new logs...'}
+                    {paused ? 'Log streaming is paused' : 'Waiting for new logs...'}
                   </p>
                 </div>
               </div>
@@ -196,6 +196,62 @@ export function LogViewer() {
           )}
         </CardContent>
       </Card>
+
+      {/* Selected Log Details Panel */}
+      {selectedLog && (
+        <Card>
+          <CardHeader className="pb-2">
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-sm font-medium">Log Details</CardTitle>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setSelectedLog(null)}
+              >
+                <X className="h-4 w-4" />
+              </Button>
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div className="grid grid-cols-2 gap-4 text-sm">
+              <div>
+                <span className="text-muted-foreground">Timestamp: </span>
+                <span className="font-mono">
+                  {format(new Date(selectedLog.timestamp), 'yyyy-MM-dd HH:mm:ss.SSS')}
+                </span>
+              </div>
+              <div>
+                <span className="text-muted-foreground">Level: </span>
+                <Badge variant="outline" className="ml-1">{selectedLog.level}</Badge>
+              </div>
+              <div>
+                <span className="text-muted-foreground">Component: </span>
+                <span className="font-mono">{selectedLog.component}</span>
+              </div>
+              <div>
+                <span className="text-muted-foreground">Thread: </span>
+                <span className="font-mono">{selectedLog.thread}</span>
+              </div>
+            </div>
+
+            <div>
+              <span className="text-sm text-muted-foreground">Message:</span>
+              <pre className="mt-1 p-3 bg-muted rounded text-sm font-mono whitespace-pre-wrap break-all">
+                {selectedLog.message}
+              </pre>
+            </div>
+
+            {selectedLog.exception && (
+              <div>
+                <span className="text-sm text-destructive font-medium">Exception:</span>
+                <pre className="mt-1 p-3 bg-red-50 border border-red-100 rounded text-sm font-mono whitespace-pre-wrap break-all text-red-800">
+                  {selectedLog.exception}
+                </pre>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }
