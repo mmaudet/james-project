@@ -54,7 +54,7 @@ public class AdminUIModule extends AbstractModule {
 
     @Override
     protected void configure() {
-        bind(LogService.class).in(Scopes.SINGLETON);
+        // LogService is provided by @Provides method below
         bind(DashboardActivityService.class).in(Scopes.SINGLETON);
 
         Multibinder<Routes> routesMultibinder = Multibinder.newSetBinder(binder(), Routes.class);

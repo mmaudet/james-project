@@ -70,7 +70,7 @@ public class AcmeServerModule extends AbstractModule {
         bind(Http01ChallengeHandler.class).in(Scopes.SINGLETON);
         bind(AcmeAccountManager.class).in(Scopes.SINGLETON);
         bind(AcmeActivityLog.class).in(Scopes.SINGLETON);
-        bind(AcmeRenewalScheduler.class).in(Scopes.SINGLETON);
+        // AcmeRenewalScheduler is provided by @Provides method below
 
         Multibinder.newSetBinder(binder(), TlsReloadListener.class);
     }

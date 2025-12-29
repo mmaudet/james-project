@@ -18,9 +18,12 @@
  ****************************************************************/
 package org.apache.james.modules.server;
 
+import java.util.Optional;
+
 import org.apache.james.jwt.InMemoryOAuthProvisionedUserStore;
 import org.apache.james.jwt.OAuthProvisionedUserStore;
 import org.apache.james.jwt.OAuthProvisioningConfiguration;
+import org.apache.james.jwt.OidcSASLConfiguration;
 import org.apache.james.webadmin.Routes;
 import org.apache.james.webadmin.routes.OAuthRoutes;
 import org.apache.james.webadmin.service.OAuthTestService;
@@ -59,5 +62,13 @@ public class OAuthRoutesModule extends AbstractModule {
     @Singleton
     InMemoryOAuthProvisionedUserStore provideInMemoryOAuthProvisionedUserStore() {
         return new InMemoryOAuthProvisionedUserStore();
+    }
+
+    @Provides
+    @Singleton
+    Optional<OidcSASLConfiguration> provideOidcSASLConfiguration() {
+        // By default, return empty Optional - OAuth is not configured
+        // When OAuth is configured via jmap.properties, this will be overridden
+        return Optional.empty();
     }
 }

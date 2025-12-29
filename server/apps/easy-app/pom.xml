@@ -77,6 +77,7 @@
         <dependency>
             <groupId>${james.groupId}</groupId>
             <artifactId>james-server-guice-acme</artifactId>
+            <version>${project.version}</version>
         </dependency>
 
         <!-- Core Guice modules -->
@@ -147,6 +148,7 @@
         <dependency>
             <groupId>${james.groupId}</groupId>
             <artifactId>james-server-guice-webadmin-acme</artifactId>
+            <version>${project.version}</version>
         </dependency>
         <dependency>
             <groupId>${james.groupId}</groupId>
@@ -173,12 +175,14 @@
         <dependency>
             <groupId>${james.groupId}</groupId>
             <artifactId>james-server-guice-webadmin-oauth</artifactId>
+            <version>${project.version}</version>
         </dependency>
 
         <!-- WebAdmin UI (Sprint 4-5) -->
         <dependency>
             <groupId>${james.groupId}</groupId>
             <artifactId>james-server-guice-webadmin-ui</artifactId>
+            <version>${project.version}</version>
         </dependency>
         <!-- JPA Backend -->
         <dependency>
@@ -266,6 +270,12 @@
                 <configuration>
                     <from>
                         <image>eclipse-temurin:21-jre-alpine</image>
+                        <platforms>
+                            <platform>
+                                <architecture>arm64</architecture>
+                                <os>linux</os>
+                            </platform>
+                        </platforms>
                     </from>
                     <to>
                         <image>apache/james</image>
