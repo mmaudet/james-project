@@ -116,7 +116,7 @@ public class AdminUIRoutes implements PublicRoutes {
 
     private Object serveIndexForSpaRoutes(Request request, Response response) {
         String path = request.pathInfo();
-        if (path.startsWith(ASSETS_PREFIX)) {
+        if (path != null && path.startsWith(ASSETS_PREFIX)) {
             return serveAsset(request, response);
         }
         return serveIndex(request, response);

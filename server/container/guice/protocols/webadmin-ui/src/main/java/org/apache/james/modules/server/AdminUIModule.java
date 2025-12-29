@@ -18,7 +18,6 @@
  ****************************************************************/
 package org.apache.james.modules.server;
 
-import org.apache.james.webadmin.PublicRoutes;
 import org.apache.james.webadmin.Routes;
 import org.apache.james.webadmin.logging.WebAdminLogAppender;
 import org.apache.james.webadmin.routes.AdminUIRoutes;
@@ -62,10 +61,9 @@ public class AdminUIModule extends AbstractModule {
         routesMultibinder.addBinding().to(ServerInfoRoutes.class);
         routesMultibinder.addBinding().to(LogRoutes.class);
         routesMultibinder.addBinding().to(DashboardActivityRoutes.class);
-
-        Multibinder<PublicRoutes> publicRoutesMultibinder = Multibinder.newSetBinder(binder(), PublicRoutes.class);
-        publicRoutesMultibinder.addBinding().to(AdminUIRoutes.class);
-        publicRoutesMultibinder.addBinding().to(AuthRoutes.class);
+        // Public routes must also be added to Routes multibinder for WebAdminServer
+        routesMultibinder.addBinding().to(AdminUIRoutes.class);
+        routesMultibinder.addBinding().to(AuthRoutes.class);
     }
 
     @Provides
