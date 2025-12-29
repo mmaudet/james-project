@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, Fragment } from 'react';
 import { Users, Trash2, Search, Plus, Key, Mail as MailIcon, ChevronDown, ChevronRight } from 'lucide-react';
 import {
   Table,
@@ -137,9 +137,8 @@ export function UserList({ users, isLoading }: UserListProps) {
             </TableHeader>
             <TableBody>
               {filteredUsers.map((user) => (
-                <>
+                <Fragment key={user}>
                   <TableRow
-                    key={user}
                     className="cursor-pointer"
                     onClick={() => handleRowClick(user)}
                   >
@@ -185,7 +184,7 @@ export function UserList({ users, isLoading }: UserListProps) {
                     </TableCell>
                   </TableRow>
                   {expandedUser === user && (
-                    <TableRow key={`${user}-expanded`}>
+                    <TableRow>
                       <TableCell colSpan={4} className="bg-muted/30 p-4">
                         <div className="grid gap-6 md:grid-cols-2">
                           <UserQuota username={user} quota={quotaData} />
@@ -197,7 +196,7 @@ export function UserList({ users, isLoading }: UserListProps) {
                       </TableCell>
                     </TableRow>
                   )}
-                </>
+                </Fragment>
               ))}
             </TableBody>
           </Table>

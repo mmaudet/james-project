@@ -56,6 +56,11 @@ export function UserQuota({ username, quota }: UserQuotaProps) {
       setCountUnlimited(quota.user.count === null || quota.user.count === -1);
       setSizeValue(quota.user.size && quota.user.size > 0 ? String(Math.round(quota.user.size / 1024 / 1024)) : '');
       setCountValue(quota.user.count && quota.user.count > 0 ? String(quota.user.count) : '');
+    } else {
+      setSizeUnlimited(true);
+      setCountUnlimited(true);
+      setSizeValue('');
+      setCountValue('');
     }
     setEditDialogOpen(true);
   };
@@ -169,9 +174,9 @@ export function UserQuota({ username, quota }: UserQuotaProps) {
 
           {/* Quota Sources */}
           <div className="text-xs text-muted-foreground pt-2 border-t space-y-1">
-            <p>User limit: {formatQuotaValue(quota.user.size)} / {formatCountValue(quota.user.count)}</p>
-            <p>Domain limit: {formatQuotaValue(quota.domain.size)} / {formatCountValue(quota.domain.count)}</p>
-            <p>Global limit: {formatQuotaValue(quota.global.size)} / {formatCountValue(quota.global.count)}</p>
+            <p>User limit: {formatQuotaValue(quota.user?.size ?? null)} / {formatCountValue(quota.user?.count ?? null)}</p>
+            <p>Domain limit: {formatQuotaValue(quota.domain?.size ?? null)} / {formatCountValue(quota.domain?.count ?? null)}</p>
+            <p>Global limit: {formatQuotaValue(quota.global?.size ?? null)} / {formatCountValue(quota.global?.count ?? null)}</p>
           </div>
         </CardContent>
       </Card>

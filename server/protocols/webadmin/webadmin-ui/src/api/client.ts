@@ -26,7 +26,7 @@ api.interceptors.response.use(
       localStorage.removeItem('auth_user');
       // Only redirect if not already on login page
       if (!window.location.pathname.includes('/login')) {
-        window.location.href = '/login';
+        window.location.href = '/admin/login';
       }
     }
     return Promise.reject(error);
@@ -38,8 +38,13 @@ export default api;
 export function getErrorMessage(error: unknown): string {
   if (axios.isAxiosError(error)) {
     const axiosError = error as AxiosError<ApiError>;
-    if (axiosError.response?.data?.message) {
-      return axiosError.response.data.message;
+    const data = axiosError.response?.data;
+    if (data?.message) {
+      // Include details if available for more context
+      if (data.details) {
+        return `${data.message}: ${data.details}`;
+      }
+      return data.message;
     }
     if (axiosError.message) {
       return axiosError.message;

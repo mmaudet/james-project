@@ -4,9 +4,14 @@ import type { UserQuota } from '@/types';
 
 // API Functions
 
+interface UserResponse {
+  username: string;
+}
+
 export async function fetchUsers(): Promise<string[]> {
-  const response = await api.get<string[]>('/users');
-  return response.data;
+  const response = await api.get<UserResponse[]>('/users');
+  // Transform [{username: "..."}, ...] to ["...", ...]
+  return response.data.map(user => user.username);
 }
 
 export async function checkUserExists(username: string): Promise<boolean> {

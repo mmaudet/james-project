@@ -124,6 +124,14 @@ public class AdminUIRoutes implements PublicRoutes {
 
     private Object serveAsset(Request request, Response response) {
         String path = request.pathInfo();
+        if (path == null) {
+            // Fallback: try to get the path from the URI
+            path = request.uri();
+        }
+        if (path == null || !path.startsWith("/admin")) {
+            response.status(404);
+            return "Not found";
+        }
         String resourcePath = RESOURCE_BASE + path.substring("/admin".length());
 
         try (InputStream is = getClass().getResourceAsStream(resourcePath)) {

@@ -17,21 +17,27 @@ import { DeleteDomainDialog } from './DeleteDomainDialog';
 interface DomainListProps {
   domains: string[];
   isLoading: boolean;
+  selectedDomain?: string;
+  onSelectDomain?: (domain: string) => void;
 }
 
-export function DomainList({ domains, isLoading }: DomainListProps) {
+export function DomainList({ domains, isLoading, selectedDomain, onSelectDomain }: DomainListProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [addDialogOpen, setAddDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
-  const [selectedDomain, setSelectedDomain] = useState<string | null>(null);
+  const [domainToDelete, setDomainToDelete] = useState<string | null>(null);
 
   const filteredDomains = domains.filter((domain) =>
     domain.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   const handleDeleteClick = (domain: string) => {
-    setSelectedDomain(domain);
+    setDomainToDelete(domain);
     setDeleteDialogOpen(true);
+  };
+
+  const handleRowClick = (domain: string) => {
+    onSelectDomain?.(domain);
   };
 
   if (isLoading) {
@@ -116,18 +122,28 @@ export function DomainList({ domains, isLoading }: DomainListProps) {
             </TableHeader>
             <TableBody>
               {filteredDomains.map((domain) => (
-                <TableRow key={domain}>
+                <TableRow
+                  key={domain}
+                  className={`cursor-pointer ${selectedDomain === domain ? 'bg-muted' : ''}`}
+                  onClick={() => handleRowClick(domain)}
+                >
                   <TableCell>
                     <div className="flex items-center gap-2">
                       <Globe className="h-4 w-4 text-muted-foreground" />
                       <span className="font-medium">{domain}</span>
+                      {selectedDomain === domain && (
+                        <span className="text-xs text-muted-foreground">(selected for DNS helper)</span>
+                      )}
                     </div>
                   </TableCell>
                   <TableCell className="text-right">
                     <Button
                       variant="ghost"
                       size="icon"
-                      onClick={() => handleDeleteClick(domain)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleDeleteClick(domain);
+                      }}
                       aria-label={`Delete domain ${domain}`}
                     >
                       <Trash2 className="h-4 w-4 text-destructive" />
@@ -152,7 +168,7 @@ export function DomainList({ domains, isLoading }: DomainListProps) {
       <DeleteDomainDialog
         open={deleteDialogOpen}
         onOpenChange={setDeleteDialogOpen}
-        domain={selectedDomain}
+        domain={domainToDelete}
       />
     </div>
   );
