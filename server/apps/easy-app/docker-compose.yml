@@ -9,8 +9,8 @@ services:
     image: apache/james:easy-latest
     container_name: james-easy
     hostname: ${JAMES_HOSTNAME:-mail.example.com}
-    # Run as root to ensure volume permissions work correctly
-    user: root
+    # Container starts as root, entrypoint fixes volume permissions,
+    # then drops to user 1000 via su-exec before starting Java
     environment:
       JAMES_DOMAIN: ${JAMES_DOMAIN:-example.com}
       JAMES_HOSTNAME: ${JAMES_HOSTNAME:-mail.example.com}

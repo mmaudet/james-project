@@ -1,0 +1,7 @@
+# Base image for James Easy App with su-exec for privilege dropping
+# Build: docker build -t james-base:21-jre-alpine -f src/main/docker/Dockerfile.base .
+
+FROM eclipse-temurin:21-jre-alpine
+
+# Install su-exec for secure privilege dropping
+RUN apk add --no-cache su-exec

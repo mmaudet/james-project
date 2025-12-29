@@ -269,7 +269,9 @@
                 <artifactId>jib-maven-plugin</artifactId>
                 <configuration>
                     <from>
-                        <image>eclipse-temurin:21-jre-alpine</image>
+                        <!-- Local base image with su-exec for privilege dropping -->
+                        <!-- Build first: docker build -t james-base:21-jre-alpine -f src/main/docker/Dockerfile.base . -->
+                        <image>docker://james-base:21-jre-alpine</image>
                         <platforms>
                             <platform>
                                 <architecture>arm64</architecture>
@@ -284,7 +286,8 @@
                         </tags>
                     </to>
                     <container>
-                        <mainClass>org.apache.james.EasyJamesServerMain</mainClass>
+                        <!-- Entrypoint script handles privilege dropping via su-exec -->
+                        <entrypoint>/usr/bin/docker-entrypoint.sh</entrypoint>
                         <ports>
                             <port>25</port>
                             <port>80</port>
@@ -296,7 +299,7 @@
                             <port>8000</port>
                         </ports>
                         <appRoot>/opt/james</appRoot>
-                        <user>1000:1000</user>
+                        <!-- User is set by entrypoint via su-exec after fixing volume permissions -->
                         <jvmFlags>
                             <jvmFlag>-Dlogback.configurationFile=/opt/james/conf/logback.xml</jvmFlag>
                             <jvmFlag>-Dworking.directory=/opt/james/</jvmFlag>
@@ -327,6 +330,10 @@
                             </path>
                         </paths>
                         <permissions>
+                            <permission>
+                                <file>/usr/bin/docker-entrypoint.sh</file>
+                                <mode>755</mode>
+                            </permission>
                             <permission>
                                 <file>/usr/bin/james-cli</file>
                                 <mode>755</mode>
